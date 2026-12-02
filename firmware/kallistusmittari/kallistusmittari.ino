@@ -46,6 +46,8 @@ const int   VISUAL_MAX   = 30;      // kuvan maksimikulma (kehyksiä -30...+30)
 const float LEVEL_OK     = 0.5f;    // alle tämän vihreä
 const float LEVEL_WARN   = 1.5f;    // alle tämän keltainen, muuten punainen
 const float FILTER_ALPHA = 0.03f;   // pienempi = rauhallisempi lukema (näytteet 100 Hz)
+const float SHOW_STEP    = 0.1f;    // lukeman askel (0.1 tai 0.2)
+const float SHOW_HYST    = 0.07f;   // lisämarginaali ennen kuin lukema vaihtuu (estää lukeman elämisen)
 const uint8_t BRIGHTNESS[] = {255, 100, 25};
 const char* BRIGHTNESS_TXT[] = {"VALO 100%", "VALO 40%", "VALO 10%"};
 
@@ -63,6 +65,7 @@ Preferences prefs;
 
 float pitchF = 0, rollF = 0;        // suodatetut raakakulmat
 float pitchOff = 0, rollOff = 0;    // nollauskulmat
+float pShown = 0, rShown = 0;       // näytetyt, vakautetut lukemat
 bool filterInit = false;
 bool sensorOk = false;
 uint8_t brightIdx = 0;
@@ -162,6 +165,7 @@ void zeroOffsets() {
   rollOff  = rollF;
   prefs.putFloat("p0", pitchOff);
   prefs.putFloat("r0", rollOff);
+  pShown = 0; rShown = 0;             // näyttö heti nollaan
   showMessage("NOLLATTU", 2000);
 }
 
@@ -292,12 +296,20 @@ void showScreen(int csPin, bool isPitch, float angle, bool msgOn) {
   deselectAll();
 }
 
+// Lukema vaihtuu vasta, kun arvo on siirtynyt yli puolen askeleen + marginaalin
+// -> anturin kohina ei saa lukemaa heilumaan pyöristysrajan yli ja ali.
+float stableValue(float x, float &shown) {
+  if (fabsf(x - shown) > SHOW_STEP / 2 + SHOW_HYST)
+    shown = roundf(x / SHOW_STEP) * SHOW_STEP;
+  return shown;
+}
+
 void updateDisplays() {
   static int lastP = 99999, lastR = 99999;
   static bool lastMsgP = false, lastMsgR = false, lastOkP = false, lastOkR = false;
 
-  int p10 = (int)lroundf((pitchF - pitchOff) * 10);
-  int r10 = (int)lroundf((rollF - rollOff) * 10);
+  int p10 = (int)lroundf(stableValue(pitchF - pitchOff, pShown) * 10);
+  int r10 = (int)lroundf(stableValue(rollF - rollOff, rShown) * 10);
   bool msgOn = millis() < msgUntil;
 
   if (p10 != lastP || msgOn != lastMsgP || sensorOk != lastOkP || msgOn) {
