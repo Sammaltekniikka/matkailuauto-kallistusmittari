@@ -84,6 +84,7 @@ docs/       Ohjeet ja kuvat
 1. [Osa 1 – Rakennan kallistusmittarin retkeilyautoon ESP32:lla!](https://www.youtube.com/watch?v=94Pz2oVSIYc)
 2. [Osa 2 – Kallistusmittarin rakentaminen – komponenttien juottaminen!](https://www.youtube.com/watch?v=AogkXMNzD_4)
 3. [Osa 3 – Kallistusmittari ohjelmoidaan – upeat grafiikat ESP32:lla!](https://www.youtube.com/watch?v=0C1fp9HLmEI)
+4. [Osa 4 – Oma piirilevy ja 3D-tulostettu kotelo – valmis kallistusmitta!](https://youtu.be/pPjAdRR40Is?si=J22x-Hk7Bm2gti4A)
 
 ## Tila
 
